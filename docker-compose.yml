@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: .
+    container_name: jiostar-report-backend
+    env_file:
+      - .env
+    volumes:
+      - ./output:/app/output
+      - ./downloads:/app/downloads
+      - ./logs:/app/logs
+    command: ["python", "main.py"]
+
+  ui:
+    build: .
+    container_name: jiostar-report-ui
+    env_file:
+      - .env
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./output:/app/output
+      - ./downloads:/app/downloads
+      - ./logs:/app/logs
+      # Optional: mount a host/network drive path and set NETWORK_DRIVE_DIR=/mnt/network_drive in .env
+      # - Z:/Jiostar_Reports:/mnt/network_drive
+    command: ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    restart: unless-stopped

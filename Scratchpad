@@ -1,0 +1,10 @@
+1. getting the files from the SFTP 
+2. pushing the files to Postgres
+3. then running the query to get the data and then store the data inside the file 
+4. the query will be run according to the entity and the code would run for each entity 
+5. Also the files from sftp should be considered like the latest file from the sftp server and the latest file would be according to the condition that the latest file which is been uplaoded to the posgtres 
+6. while uploading the file ensure that source_name column is also added to the column. 
+7. Also for each month a new schema is to be created with the name jiostar_{month}_schema 
+
+
+
