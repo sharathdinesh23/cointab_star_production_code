@@ -14,6 +14,9 @@ REPORT_SHEETS = {
     "worldpay": "worldpay_missing",
     "date": "start_end_missing",
     "duplicate": "duplicate_orders",
+    "sync" : "sync_plan",
+    "transaction_date":"transaction_date_less"
+
 }
 
 QUERY_FILES: dict[str, dict[str, str]] = {

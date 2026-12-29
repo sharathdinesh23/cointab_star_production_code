@@ -42,7 +42,7 @@ WITH ranked AS (
         WHERE "skuName" LIKE (
         'Microdrama%'
 
-        )
+        ) AND service_start_date IS NOT NULL AND invoice_id IS NOT NULL
 
         ),
 

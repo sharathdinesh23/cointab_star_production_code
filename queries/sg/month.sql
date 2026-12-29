@@ -40,6 +40,7 @@ WITH ranked AS (
 
         FROM {schema_name}.{table_name}
         WHERE "transactionType" IN ('RECURRING','REFUND','PURCHASE')
+        AND originalServiceStartDate IS NOT NULL AND invoice_id IS NOT NULL 
 
         ),
 

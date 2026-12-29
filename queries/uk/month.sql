@@ -41,6 +41,7 @@ WITH ranked AS (
 
     FROM {schema_name}.{table_name}
     WHERE "transactionType" IN ('PURCHASE','RECURRING','REFUND')
+    AND service_start_date IS NOT NULL AND invoice_id IS NOT NULL
     ),
 
     final_report AS (

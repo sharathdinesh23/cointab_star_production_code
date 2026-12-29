@@ -6,7 +6,7 @@ from loguru import logger
 
 BASE_DIR = Path(__file__).resolve().parent
 LOG_DIR = Path(os.getenv("LOG_DIR") or (BASE_DIR / "logs"))
-LOG_FILE = LOG_DIR / "pipeline.log"
+LOG_FILE = LOG_DIR / "app_{time:YYYY-MM-DD_HH-mm-ss}.log"
 
 _CONFIGURED = True
 
@@ -35,7 +35,7 @@ def setup_logging() -> None:
     logger.add(
         LOG_FILE,
         level="DEBUG",
-        rotation="10 MB",
+        # rotation="10 MB",
         retention=5,
         enqueue=True,
         encoding="utf-8",

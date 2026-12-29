@@ -48,6 +48,7 @@ WITH ranked AS (
 
         FROM {schema_name}.{table_name}
         WHERE "skuName" NOT LIKE 'Micro%' AND "transactionType" IN ('PURCHASE','RECURRING','REFUND')
+        AND service_start_date IS NOT NULL AND invoice_id IS NOT NULL 
 
         ),
 
