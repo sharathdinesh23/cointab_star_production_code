@@ -25,7 +25,7 @@ from pipeline import (
 )
 from query_list import REPORT_SHEETS, query_selection, query_selection_by_file
 from sftp_db_operations import BATCH_SIZE, get_report_period, sftp_session
-from table_processing import get_postgres_connection
+from table_processing import get_existing_columns, get_postgres_connection
 
 st.set_page_config(
     page_title="Jiostar Invoice Reporting",
@@ -545,6 +545,24 @@ with tab_reports:
 
     if st.button("Show SQL Query", key="show_sql_query_btn"):
         try:
+            table_columns = None
+            try:
+                conn = get_postgres_connection()
+                try:
+                    table_columns = get_existing_columns(
+                        conn, schema_name, sql_entity_cfg.table_name
+                    )
+                finally:
+                    conn.close()
+            except Exception as db_exc:
+                logger.warning(
+                    f"Could not fetch columns for {schema_name}.{sql_entity_cfg.table_name}: {db_exc}"
+                )
+                st.warning(
+                    f"Could not fetch live table columns from `{schema_name}.{sql_entity_cfg.table_name}` "
+                    f"({db_exc}). Showing raw query without column mapping."
+                )
+
             if sql_file_filter:
                 sql_text = query_selection_by_file(
                     entity=sql_query_entity,
@@ -552,6 +570,7 @@ with tab_reports:
                     schema_name=schema_name,
                     table_name=sql_entity_cfg.table_name,
                     file_name=sql_file_filter,
+                    table_columns=table_columns,
                 )
             else:
                 sql_text = query_selection(
@@ -559,6 +578,7 @@ with tab_reports:
                     report_type=sql_report_type,
                     schema_name=schema_name,
                     table_name=sql_entity_cfg.table_name,
+                    table_columns=table_columns,
                 )
             st.session_state["sql_preview_text"] = sql_text
             st.session_state["sql_preview_meta"] = (
