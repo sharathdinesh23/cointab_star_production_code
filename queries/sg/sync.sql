@@ -44,7 +44,7 @@ END AS "final_service_end_date",
         REGEXP_REPLACE(UPPER("productrecurrence"), '[^A-Z0-9_,]', '', 'g') AS "recurrence_norm"
 
     FROM {schema_name}.{table_name}
-    WHERE service_start_date IS NOT NULL AND invoice_id IS NOT NULL
+    WHERE "originalServiceStartDate" IS NOT NULL AND invoice_id IS NOT NULL
 
 ),
 
