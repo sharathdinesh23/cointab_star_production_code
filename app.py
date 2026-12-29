@@ -23,6 +23,7 @@ from pipeline import (
     run_backend_pipeline,
     sheets_to_excel_bytes,
 )
+from query_list import REPORT_SHEETS, query_selection, query_selection_by_file
 from sftp_db_operations import BATCH_SIZE, get_report_period, sftp_session
 from table_processing import get_postgres_connection
 
@@ -505,6 +506,75 @@ with tab_reports:
                         status.update(label="Report generation failed", state="error")
                     finally:
                         conn.close()
+
+    st.divider()
+    st.subheader("View SQL Query (Copy for pgAdmin)")
+    col_q_ent, col_q_sub, col_q_rep = st.columns(3)
+    with col_q_ent:
+        sql_entity_name = st.selectbox(
+            "Entity",
+            options=list(ENTITIES.keys()),
+            key="sql_preview_entity",
+        )
+    sql_entity_cfg = ENTITIES[sql_entity_name]
+    with col_q_sub:
+        sql_query_entity = st.selectbox(
+            "Query Variant",
+            options=list(sql_entity_cfg.query_entities),
+            key=f"sql_preview_variant_{sql_entity_name}",
+        )
+    with col_q_rep:
+        report_labels = {
+            f"{sheet_name} ({report_type})": report_type
+            for report_type, sheet_name in REPORT_SHEETS.items()
+        }
+        sql_report_label = st.selectbox(
+            "Report / Sheet",
+            options=list(report_labels.keys()),
+            key="sql_preview_report",
+        )
+        sql_report_type = report_labels[sql_report_label]
+
+    sql_file_filter = None
+    if not report_scope.startswith("Monthly"):
+        sql_file_filter = st.text_input(
+            "Optional `source_name` Filter (leave blank for full month)",
+            value="",
+            key="sql_preview_file_filter",
+        ).strip() or None
+
+    if st.button("Show SQL Query", key="show_sql_query_btn"):
+        try:
+            if sql_file_filter:
+                sql_text = query_selection_by_file(
+                    entity=sql_query_entity,
+                    report_type=sql_report_type,
+                    schema_name=schema_name,
+                    table_name=sql_entity_cfg.table_name,
+                    file_name=sql_file_filter,
+                )
+            else:
+                sql_text = query_selection(
+                    entity=sql_query_entity,
+                    report_type=sql_report_type,
+                    schema_name=schema_name,
+                    table_name=sql_entity_cfg.table_name,
+                )
+            st.session_state["sql_preview_text"] = sql_text
+            st.session_state["sql_preview_meta"] = (
+                f"{sql_entity_name} / {sql_query_entity} — {sql_report_label} "
+                f"(`{schema_name}.{sql_entity_cfg.table_name}`)"
+            )
+        except Exception as exc:
+            logger.error(f"Failed to load SQL query preview: {exc}")
+            st.error(f"Could not load SQL query: {exc}")
+
+    if st.session_state.get("sql_preview_text"):
+        st.caption(
+            f"Showing query for **{st.session_state['sql_preview_meta']}**. "
+            "Use the copy button in the top-right corner of the code block to paste into pgAdmin."
+        )
+        st.code(st.session_state["sql_preview_text"], language="sql")
 
     if "generated_workbooks" in st.session_state and st.session_state["generated_workbooks"]:
         st.divider()
