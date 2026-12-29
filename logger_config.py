@@ -1,3 +1,4 @@
+from datetime import datetime
 import os
 import sys
 from pathlib import Path
@@ -6,9 +7,9 @@ from loguru import logger
 
 BASE_DIR = Path(__file__).resolve().parent
 LOG_DIR = Path(os.getenv("LOG_DIR") or (BASE_DIR / "logs"))
-LOG_FILE = LOG_DIR / "app_{time:YYYY-MM-DD_HH-mm-ss}.log"
+LOG_FILE = LOG_DIR / f"app_{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.log"
 
-_CONFIGURED = True
+_CONFIGURED = False
 
 
 def setup_logging() -> None:
