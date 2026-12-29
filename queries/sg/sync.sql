@@ -16,25 +16,25 @@ WITH ranked AS (
         ) AS "rank_id_number",
 
         CASE
-            WHEN TRIM("servicestartdate") ~ '^\d{2}/\d{2}/\d{4}$'
-                THEN TO_CHAR(TO_DATE(TRIM("servicestartdate"), 'MM/DD/YYYY'), 'DD.MM.YYYY')
-            WHEN TRIM("servicestartdate") ~ '^\d{2}-\d{2}-\d{4}$'
-                THEN TO_CHAR(TO_DATE(TRIM("servicestartdate"), 'DD-MM-YYYY'), 'DD.MM.YYYY')
-            WHEN TRIM("servicestartdate") ~ '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$'
-                THEN TO_CHAR(TO_TIMESTAMP(TRIM("servicestartdate"), 'YYYY-MM-DD HH24:MI:SS'), 'DD.MM.YYYY')
-            WHEN TRIM("servicestartdate") ~ '^\d{4}-\d{2}-\d{2}$'
-                THEN TO_CHAR(TO_DATE(TRIM("servicestartdate"), 'YYYY-MM-DD'), 'DD.MM.YYYY')
+            WHEN TRIM("originalServiceStartDate") ~ '^\d{2}/\d{2}/\d{4}$'
+                THEN TO_CHAR(TO_DATE(TRIM("originalServiceStartDate"), 'MM/DD/YYYY'), 'DD.MM.YYYY')
+            WHEN TRIM("originalServiceStartDate") ~ '^\d{2}-\d{2}-\d{4}$'
+                THEN TO_CHAR(TO_DATE(TRIM("originalServiceStartDate"), 'DD-MM-YYYY'), 'DD.MM.YYYY')
+            WHEN TRIM("originalServiceStartDate") ~ '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$'
+                THEN TO_CHAR(TO_TIMESTAMP(TRIM("originalServiceStartDate"), 'YYYY-MM-DD HH24:MI:SS'), 'DD.MM.YYYY')
+            WHEN TRIM("originalServiceStartDate") ~ '^\d{4}-\d{2}-\d{2}$'
+                THEN TO_CHAR(TO_DATE(TRIM("originalServiceStartDate"), 'YYYY-MM-DD'), 'DD.MM.YYYY')
         END AS "final_service_start_date",
 
         CASE
-            WHEN TRIM("serviceEndDate") ~ '^\d{2}/\d{2}/\d{4}$'
-                THEN TO_CHAR(TO_DATE(TRIM("serviceEndDate"), 'MM/DD/YYYY'), 'DD.MM.YYYY')
-            WHEN TRIM("serviceEndDate") ~ '^\d{2}-\d{2}-\d{4}$'
-                THEN TO_CHAR(TO_DATE(TRIM("serviceEndDate"), 'DD-MM-YYYY'), 'DD.MM.YYYY')
-            WHEN TRIM("serviceEndDate") ~ '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$'
-                THEN TO_CHAR(TO_TIMESTAMP(TRIM("serviceEndDate"), 'YYYY-MM-DD HH24:MI:SS'), 'DD.MM.YYYY')
-            WHEN TRIM("serviceEndDate") ~ '^\d{4}-\d{2}-\d{2}$'
-                THEN TO_CHAR(TO_DATE(TRIM("serviceEndDate"), 'YYYY-MM-DD'), 'DD.MM.YYYY')
+            WHEN TRIM("originalServiceEndDate") ~ '^\d{2}/\d{2}/\d{4}$'
+                THEN TO_CHAR(TO_DATE(TRIM("originalServiceEndDate"), 'MM/DD/YYYY'), 'DD.MM.YYYY')
+            WHEN TRIM("originalServiceEndDate") ~ '^\d{2}-\d{2}-\d{4}$'
+                THEN TO_CHAR(TO_DATE(TRIM("originalServiceEndDate"), 'DD-MM-YYYY'), 'DD.MM.YYYY')
+            WHEN TRIM("originalServiceEndDate") ~ '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$'
+                THEN TO_CHAR(TO_TIMESTAMP(TRIM("originalServiceEndDate"), 'YYYY-MM-DD HH24:MI:SS'), 'DD.MM.YYYY')
+            WHEN TRIM("originalServiceEndDate") ~ '^\d{4}-\d{2}-\d{2}$'
+                THEN TO_CHAR(TO_DATE(TRIM("originalServiceEndDate"), 'YYYY-MM-DD'), 'DD.MM.YYYY')
         END AS "final_service_end_date",
 
         -- uppercase; strip spaces, tabs, newlines, NBSP, quotes, brackets
