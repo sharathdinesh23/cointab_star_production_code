@@ -27,20 +27,19 @@ WITH ranked AS (
 
             END as "final_service_start_date",
 
-            CASE 
-            WHEN TRIM("serviceEndDate") ~ '^\d{2}/\d{2}/\d{4}$'
-                THEN TO_CHAR(TO_DATE(TRIM("serviceEndDate"), 'MM/DD/YYYY'), 'DD.MM.YYYY')
-
-            WHEN TRIM("serviceEndDate") ~ '^\d{2}-\d{2}-\d{4}$'
-                THEN TO_CHAR(TO_DATE(TRIM("serviceEndDate"), 'DD-MM-YYYY'), 'DD.MM.YYYY')
-
-            WHEN TRIM("serviceEndDate") ~ '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$'
-                    THEN TO_CHAR(TO_TIMESTAMP(TRIM("serviceEndDate"), 'YYYY-MM-DD HH24:MI:SS'), 'DD.MM.YYYY')
-
-            WHEN TRIM("serviceEndDate") ~ '^\d{4}-\d{2}-\d{2}$'
-                    THEN TO_CHAR(TO_TIMESTAMP(TRIM("serviceEndDate"), 'YYYY-MM-DD'), 'DD.MM.YYYY')
-
-            END as "final_service_end_date"
+            CASE
+    WHEN TRIM("serviceEndDate") ~ '^\d{2}/\d{2}/\d{4}$'
+        THEN TO_CHAR(TO_DATE(TRIM("serviceEndDate"), 'MM/DD/YYYY'), 'DD.MM.YYYY')
+    WHEN TRIM("serviceEndDate") ~ '^\d{2}-\d{2}-\d{4}$'
+        THEN TO_CHAR(TO_DATE(TRIM("serviceEndDate"), 'DD-MM-YYYY'), 'DD.MM.YYYY')
+    WHEN TRIM("serviceEndDate") ~ '^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}(:?\d{2})?)?$'
+        THEN TO_CHAR(
+            REGEXP_REPLACE(TRIM("serviceEndDate"), '(Z|[+-]\d{2}(:?\d{2})?)$', '')::timestamp,
+            'DD.MM.YYYY'
+        )
+    WHEN TRIM("serviceEndDate") ~ '^\d{4}-\d{2}-\d{2}$'
+        THEN TO_CHAR(TO_DATE(TRIM("serviceEndDate"), 'YYYY-MM-DD'), 'DD.MM.YYYY')
+END AS "final_service_end_date"
 
 
             FROM {schema_name}.{table_name}

@@ -27,15 +27,18 @@ WITH ranked AS (
         END AS "final_service_start_date",
 
         CASE
-            WHEN TRIM("originalServiceEndDate") ~ '^\d{2}/\d{2}/\d{4}$'
-                THEN TO_CHAR(TO_DATE(TRIM("originalServiceEndDate"), 'MM/DD/YYYY'), 'DD.MM.YYYY')
-            WHEN TRIM("originalServiceEndDate") ~ '^\d{2}-\d{2}-\d{4}$'
-                THEN TO_CHAR(TO_DATE(TRIM("originalServiceEndDate"), 'DD-MM-YYYY'), 'DD.MM.YYYY')
-            WHEN TRIM("originalServiceEndDate") ~ '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$'
-                THEN TO_CHAR(TO_TIMESTAMP(TRIM("originalServiceEndDate"), 'YYYY-MM-DD HH24:MI:SS'), 'DD.MM.YYYY')
-            WHEN TRIM("originalServiceEndDate") ~ '^\d{4}-\d{2}-\d{2}$'
-                THEN TO_CHAR(TO_DATE(TRIM("originalServiceEndDate"), 'YYYY-MM-DD'), 'DD.MM.YYYY')
-        END AS "final_service_end_date",
+    WHEN TRIM("originalServiceEndDate") ~ '^\d{2}/\d{2}/\d{4}$'
+        THEN TO_CHAR(TO_DATE(TRIM("originalServiceEndDate"), 'MM/DD/YYYY'), 'DD.MM.YYYY')
+    WHEN TRIM("originalServiceEndDate") ~ '^\d{2}-\d{2}-\d{4}$'
+        THEN TO_CHAR(TO_DATE(TRIM("originalServiceEndDate"), 'DD-MM-YYYY'), 'DD.MM.YYYY')
+    WHEN TRIM("originalServiceEndDate") ~ '^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}(:?\d{2})?)?$'
+        THEN TO_CHAR(
+            REGEXP_REPLACE(TRIM("originalServiceEndDate"), '(Z|[+-]\d{2}(:?\d{2})?)$', '')::timestamp,
+            'DD.MM.YYYY'
+        )
+    WHEN TRIM("originalServiceEndDate") ~ '^\d{4}-\d{2}-\d{2}$'
+        THEN TO_CHAR(TO_DATE(TRIM("originalServiceEndDate"), 'YYYY-MM-DD'), 'DD.MM.YYYY')
+END AS "final_service_end_date",
 
         -- uppercase; strip spaces, tabs, newlines, NBSP, quotes, brackets
         REGEXP_REPLACE(UPPER("productrecurrence"), '[^A-Z0-9_,]', '', 'g') AS "recurrence_norm"
