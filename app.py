@@ -24,7 +24,12 @@ from pipeline import (
     sheets_to_excel_bytes,
 )
 from query_list import REPORT_SHEETS, query_selection, query_selection_by_file
-from sftp_db_operations import BATCH_SIZE, get_report_period, sftp_session
+from sftp_db_operations import (
+    BATCH_SIZE,
+    get_report_period,
+    sftp_session,
+    upload_local_file_to_postgres,
+)
 from table_processing import get_existing_columns, get_postgres_connection
 
 st.set_page_config(
@@ -398,6 +403,79 @@ with tab_sync:
                 )
         st.info("You can review or delete downloaded local staging folders in **Tab 4: Output Files & Cleanup**.")
 
+    st.divider()
+    st.subheader("Manual File Upload to PostgreSQL")
+    st.caption(
+        "Select the target entity, add one or more files manually, and upload them directly "
+        f"into the corresponding PostgreSQL table in schema `{schema_name}`."
+    )
+    upload_entity_name = st.selectbox(
+        "Select Entity for Upload",
+        options=list(ENTITIES.keys()),
+        key="manual_upload_entity",
+    )
+    upload_entity_cfg = ENTITIES[upload_entity_name]
+    st.caption(f"Target table: `{schema_name}.{upload_entity_cfg.table_name}`")
+
+    uploaded_files = st.file_uploader(
+        "Add file(s) to upload",
+        accept_multiple_files=True,
+        key="manual_upload_files",
+    )
+
+    if st.button(
+        "Upload Files to PostgreSQL",
+        type="primary",
+        disabled=not uploaded_files,
+        key="manual_upload_btn",
+    ):
+        staging_dir = month_download_dir / upload_entity_name
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        upload_logs: list[str] = []
+        uploaded_summary: list[tuple[str, int]] = []
+
+        with st.status(
+            f"Uploading {len(uploaded_files)} file(s) to {schema_name}.{upload_entity_cfg.table_name}...",
+            expanded=True,
+        ) as status:
+            log_box = st.empty()
+
+            def _on_upload_progress(msg: str) -> None:
+                upload_logs.append(msg)
+                log_box.code("\n".join(upload_logs[-60:]), language="text")
+
+            conn = get_postgres_connection()
+            try:
+                for idx, uf in enumerate(uploaded_files, start=1):
+                    local_path = staging_dir / uf.name
+                    local_path.write_bytes(uf.getbuffer())
+                    _on_upload_progress(
+                        f"[{upload_entity_name}] ({idx}/{len(uploaded_files)}) "
+                        f"Uploading {uf.name} -> {schema_name}.{upload_entity_cfg.table_name}"
+                    )
+                    try:
+                        row_count = upload_local_file_to_postgres(
+                            local_file=local_path,
+                            schema_name=schema_name,
+                            table_name=upload_entity_cfg.table_name,
+                            conn=conn,
+                            batch_size=BATCH_SIZE,
+                            progress_callback=_on_upload_progress,
+                        )
+                        uploaded_summary.append((uf.name, row_count))
+                        _on_upload_progress(f"Inserted {uf.name} ({row_count:,} rows)")
+                    except Exception as file_exc:
+                        logger.exception(f"Manual upload failed for {uf.name}: {file_exc}")
+                        st.error(f"**{uf.name}**: {file_exc}")
+                status.update(label="Manual upload complete", state="complete")
+            finally:
+                conn.close()
+
+        for fname, count in uploaded_summary:
+            st.success(
+                f"**{fname}** uploaded to `{schema_name}.{upload_entity_cfg.table_name}` ({count:,} rows)."
+            )
+
 # --- Tab 3: Generate Reports (Monthly vs Single File) ---
 with tab_reports:
     st.subheader("Run Report Queries on PostgreSQL Data")
@@ -408,10 +486,16 @@ with tab_reports:
     )
 
     if report_scope.startswith("Monthly"):
+        monthly_entities = st.multiselect(
+            "Select Entities to Run",
+            options=list(ENTITIES.keys()),
+            default=selected_entities,
+            key="monthly_report_entities",
+        )
         if st.button(
             "Generate Monthly Reports",
             type="primary",
-            disabled=not selected_entities,
+            disabled=not monthly_entities,
         ):
             all_outputs = []
             query_logs: list[str] = []
@@ -424,7 +508,7 @@ with tab_reports:
 
                 conn = get_postgres_connection()
                 try:
-                    for entity_name in selected_entities:
+                    for entity_name in monthly_entities:
                         try:
                             outputs = generate_reports_for_entity(
                                 conn=conn,
