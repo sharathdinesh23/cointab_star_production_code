@@ -8,7 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent
 LOG_DIR = Path(os.getenv("LOG_DIR") or (BASE_DIR / "logs"))
 LOG_FILE = LOG_DIR / "app_{time:YYYY-MM-DD_HH-mm-ss}.log"
 
-_CONFIGURED = True
+_CONFIGURED = False
 
 
 def setup_logging() -> None:
