@@ -417,11 +417,16 @@ with tab_sync:
     upload_entity_cfg = ENTITIES[upload_entity_name]
     st.caption(f"Target table: `{schema_name}.{upload_entity_cfg.table_name}`")
 
+    uploader_key_num = st.session_state.setdefault("manual_upload_key_num", 0)
     uploaded_files = st.file_uploader(
         "Add file(s) to upload",
         accept_multiple_files=True,
-        key="manual_upload_files",
+        key=f"manual_upload_files_{uploader_key_num}",
     )
+
+    if st.session_state.get("manual_upload_summary"):
+        for fname, target_tbl, count in st.session_state["manual_upload_summary"]:
+            st.success(f"**{fname}** uploaded to `{target_tbl}` ({count:,} rows).")
 
     if st.button(
         "Upload Files to PostgreSQL",
@@ -432,10 +437,11 @@ with tab_sync:
         staging_dir = month_download_dir / upload_entity_name
         staging_dir.mkdir(parents=True, exist_ok=True)
         upload_logs: list[str] = []
-        uploaded_summary: list[tuple[str, int]] = []
+        uploaded_summary: list[tuple[str, str, int]] = []
+        target_tbl = f"{schema_name}.{upload_entity_cfg.table_name}"
 
         with st.status(
-            f"Uploading {len(uploaded_files)} file(s) to {schema_name}.{upload_entity_cfg.table_name}...",
+            f"Uploading {len(uploaded_files)} file(s) to {target_tbl}...",
             expanded=True,
         ) as status:
             log_box = st.empty()
@@ -451,7 +457,7 @@ with tab_sync:
                     local_path.write_bytes(uf.getbuffer())
                     _on_upload_progress(
                         f"[{upload_entity_name}] ({idx}/{len(uploaded_files)}) "
-                        f"Uploading {uf.name} -> {schema_name}.{upload_entity_cfg.table_name}"
+                        f"Uploading {uf.name} -> {target_tbl}"
                     )
                     try:
                         row_count = upload_local_file_to_postgres(
@@ -462,7 +468,7 @@ with tab_sync:
                             batch_size=BATCH_SIZE,
                             progress_callback=_on_upload_progress,
                         )
-                        uploaded_summary.append((uf.name, row_count))
+                        uploaded_summary.append((uf.name, target_tbl, row_count))
                         _on_upload_progress(f"Inserted {uf.name} ({row_count:,} rows)")
                     except Exception as file_exc:
                         logger.exception(f"Manual upload failed for {uf.name}: {file_exc}")
@@ -471,10 +477,10 @@ with tab_sync:
             finally:
                 conn.close()
 
-        for fname, count in uploaded_summary:
-            st.success(
-                f"**{fname}** uploaded to `{schema_name}.{upload_entity_cfg.table_name}` ({count:,} rows)."
-            )
+        if uploaded_summary:
+            st.session_state["manual_upload_summary"] = uploaded_summary
+            st.session_state["manual_upload_key_num"] = uploader_key_num + 1
+            st.rerun()
 
 # --- Tab 3: Generate Reports (Monthly vs Single File) ---
 with tab_reports:
