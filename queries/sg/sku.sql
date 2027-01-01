@@ -37,6 +37,9 @@ WITH ranked AS (
             FROM ranked rn
         )
 
-        SELECT *
+        SELECT 
+        "skuName",
+        COUNT(*) as count_transactions
         FROM final_report 
         WHERE "material_code" IS NULL
+        GROUP BY "skuName"

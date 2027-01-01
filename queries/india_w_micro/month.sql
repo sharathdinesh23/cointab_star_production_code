@@ -188,7 +188,14 @@ END AS "final_service_end_date"
                     WHEN "skuName" = 'Microdrama.IN.3Month.699' THEN '699MD180'
                     WHEN "skuName" = 'Microdrama.IN.7DAYS.49.OneTime' THEN '049MD07'
                     WHEN "skuName" = 'Microdrama.IN.7DAYS.99' THEN '99MD07'
-                    WHEN "skuName" = 'Tvod.AllDevices.Plan' THEN 'NA'
+                    WHEN "skuName" = 'Tvod.AllDevices.Plan' THEN 'TVOD2497'
+                    WHEN "skuName" = 'HotstarPremium.IN.Year.1799' THEN '49831'
+                    WHEN "skuName" = 'JHSMobileLite.IN.6Month.299' THEN '49904'
+                    WHEN "skuName" = 'JHSMobileLite.IN.Year.199' THEN '49901'
+                    WHEN "skuName" = 'JHSMobileLite.IN.Year.299' THEN '49982'
+                    WHEN "skuName" = 'JHSMobileLite.IN.Year.599' THEN '49827' 
+                    WHEN "skuName" = 'Tvod.AllDevices.Plan.Upgrade' THEN 'TVOD1007'
+                    WHEN "skuName" = 'Tvod.Mobile.Plan' THEN 'TVOD1497'
 
                     ELSE NULL
                 END as "material_code",

@@ -16,17 +16,20 @@ WITH ranked AS (
         ) AS "rank_id_number",
 
         CASE
-            WHEN TRIM(service_start_date) ~ '^\d{2}/\d{2}/\d{4}$'
-                THEN TO_CHAR(TO_DATE(TRIM(service_start_date), 'MM/DD/YYYY'), 'DD.MM.YYYY')
-            WHEN TRIM(service_start_date) ~ '^\d{2}-\d{2}-\d{4}$'
-                THEN TO_CHAR(TO_DATE(TRIM(service_start_date), 'DD-MM-YYYY'), 'DD.MM.YYYY')
-            WHEN TRIM(service_start_date) ~ '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$'
-                THEN TO_CHAR(TO_TIMESTAMP(TRIM(service_start_date), 'YYYY-MM-DD HH24:MI:SS'), 'DD.MM.YYYY')
-            WHEN TRIM(service_start_date) ~ '^\d{4}-\d{2}-\d{2}$'
-                THEN TO_CHAR(TO_DATE(TRIM(service_start_date), 'YYYY-MM-DD'), 'DD.MM.YYYY')
+            WHEN TRIM("serviceStartDate") ~ '^\d{2}/\d{2}/\d{4}$'
+                THEN TO_CHAR(TO_DATE(TRIM("serviceStartDate"), 'MM/DD/YYYY'), 'DD.MM.YYYY')
+            WHEN TRIM("serviceStartDate") ~ '^\d{2}-\d{2}-\d{4}$'
+                THEN TO_CHAR(TO_DATE(TRIM("serviceStartDate"), 'DD-MM-YYYY'), 'DD.MM.YYYY')
+            WHEN TRIM("serviceStartDate") ~ '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$'
+                THEN TO_CHAR(TO_TIMESTAMP(TRIM("serviceStartDate"), 'YYYY-MM-DD HH24:MI:SS'), 'DD.MM.YYYY')
+            WHEN TRIM("serviceStartDate") ~ '^\d{4}-\d{2}-\d{2}$'
+                THEN TO_CHAR(TO_DATE(TRIM("serviceStartDate"), 'YYYY-MM-DD'), 'DD.MM.YYYY')
+            -- new: ISO format, e.g. 2026-12-27T00:00:00.000Z
+            WHEN TRIM("serviceStartDate") ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}(:?\d{2})?)?$'
+                THEN TO_CHAR(TO_DATE(LEFT(TRIM("serviceStartDate"), 10), 'YYYY-MM-DD'), 'DD.MM.YYYY')
         END AS "final_service_start_date",
 
-        CASE
+       CASE
     WHEN TRIM("serviceEndDate") ~ '^\d{2}/\d{2}/\d{4}$'
         THEN TO_CHAR(TO_DATE(TRIM("serviceEndDate"), 'MM/DD/YYYY'), 'DD.MM.YYYY')
     WHEN TRIM("serviceEndDate") ~ '^\d{2}-\d{2}-\d{4}$'
